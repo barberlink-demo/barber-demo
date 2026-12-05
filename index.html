@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barbershop Booking Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* layout: phone-width app, striped pole header, four views behind a tab bar, sticky booking total */
+:root{--bg:#eef1ef;--card:#fff;--ink:#14231f;--mute:#56685f;--line:#cfd8d3;--accent:#0f6b52;--on:#fff;--pole:#b3322c;--hero:#10261f;--heroink:#f1f6f3;--display:Oswald,Impact,sans-serif;--body:"Source Sans 3",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1412;--card:#17231f;--ink:#e8efeb;--mute:#9db0a7;--line:#2c3d37;--accent:#4cc3a0;--on:#06211a;--pole:#ef6a61;--hero:#16332a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1412;--card:#17231f;--ink:#e8efeb;--mute:#9db0a7;--line:#2c3d37;--accent:#4cc3a0;--on:#06211a;--pole:#ef6a61;--hero:#16332a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--body)}
+.app{max-width:480px;margin:0 auto}
+.stripe{height:12px;background:repeating-linear-gradient(135deg,var(--pole) 0 14px,#fff 14px 28px,#1f4f9c 28px 42px,#fff 42px 56px);background-size:79.2px 100%;animation:pole 3s linear infinite}
+@keyframes pole{to{background-position:79.2px 0}}
+@media (prefers-reduced-motion:reduce){.stripe{animation:none}}
+header{background:var(--hero);color:var(--heroink);padding:24px 16px 20px}
+h1{font:700 2.4rem/1.05 var(--display);text-transform:uppercase;margin:0 0 6px}
+header p{margin:0;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid currentColor;border-radius:20px;padding:2px 11px;font-size:.85rem}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 .95rem var(--body);padding:13px 2px;cursor:pointer}
+nav button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+section{padding:0 16px 32px}
+section[hidden],[hidden]{display:none!important}
+h2{font:500 1.2rem var(--display);text-transform:uppercase;margin:26px 0 10px}
+.list{display:grid;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:3px}
+.days .opt{flex:0 0 72px}
+.opt{position:relative;display:block;cursor:pointer;min-width:0}
+.opt input{position:absolute;opacity:0}
+.box{display:flex;align-items:center;justify-content:space-between;gap:12px;height:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-variant-numeric:tabular-nums}
+.grid .box,.days .box{flex-direction:column;justify-content:center;text-align:center;gap:2px;padding:10px 4px}
+.box small{display:block;color:var(--mute);font-size:.85rem;line-height:1.25}
+.opt input:checked+.box{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.opt input:checked+.box small{color:var(--on)}
+.opt input:disabled+.box{opacity:.38;text-decoration:line-through;cursor:not-allowed}
+.opt input:focus-visible+.box,button:focus-visible,.field input:focus-visible{outline:3px solid var(--pole);outline-offset:1px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--hero);color:var(--heroink);font:700 1.1rem var(--display)}
+.field{display:grid;gap:4px;margin-bottom:10px}
+.field input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.bar{position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:22px;box-shadow:0 -4px 18px rgb(0 0 0/.12)}
+.bar div{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-bottom:8px}
+.btn{width:100%;font:700 1.15rem var(--display);text-transform:uppercase;background:var(--accent);color:var(--on);border:0;border-radius:8px;padding:13px;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:600 .95rem var(--body);padding:7px 12px;cursor:pointer}
+#msg{color:var(--pole);font-weight:600;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+.ticket{border:2px dashed var(--accent);margin-top:22px}
+.ticket b.ref{font:700 1.8rem var(--display);letter-spacing:.06em}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.stamp{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font:700 1.2rem var(--display);color:var(--mute)}
+.stamp.on{background:var(--accent);border:0;color:var(--on)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px}
+.stats .card{text-align:center;margin:0;padding:12px 4px}
+.stats b{display:block;font:700 1.7rem var(--display)}
+.mute{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="stripe"></div>
+<header>
+<h1>Your Barbershop</h1>
+<p>Pick your cut, your barber and your time.</p>
+<div class="chips"><span class="chip">Mon to Sat, 10:00 to 18:00</span><span class="chip">Demo: example names and prices</span></div>
+</header>
+<nav role="tablist">
+<button role="tab" data-v="book">Book</button>
+<button role="tab" data-v="mine">My bookings</button>
+<button role="tab" data-v="loyalty">Rewards</button>
+<button role="tab" data-v="owner">Shop owner</button>
+</nav>
+
+<section id="book">
+<div id="ticket" class="card ticket" role="status" hidden></div>
+<form id="f" novalidate>
+<h2>Services (choose one or more)</h2><div class="list" id="services"></div>
+<h2>Add extras</h2><div class="list" id="extras"></div>
+<h2>Your barber</h2><div class="grid" id="barbers"></div>
+<h2>Day</h2><div class="days" id="days"></div>
+<h2>Time</h2><div class="grid" id="times"></div>
+<h2>Your details</h2>
+<label class="field">Name<input id="name" autocomplete="off"></label>
+<label class="field">Phone<input id="phone" type="tel" autocomplete="off"></label>
+<label class="field">Note for your barber (optional)<input id="note" autocomplete="off"></label>
+<div class="bar"><div><span id="len"></span><span id="total"></span></div><p id="msg" role="alert" hidden></p><button class="btn" type="submit">Confirm booking</button></div>
+</form>
+</section>
+
+<section id="mine" hidden></section>
+<section id="loyalty" hidden></section>
+<section id="owner" hidden></section>
+<footer style="text-align:center;padding:8px 16px 24px;color:var(--mute);font-size:.9rem">Designed by <b>Mahmoud</b><br><a href="https://wa.me/201017026743" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;background:var(--accent);color:var(--on);padding:10px 18px;border-radius:8px;font-weight:700;text-decoration:none">WhatsApp +20 101 702 6743</a></footer>
+</div>
+<script>
+const SERVICES=[['Haircut',20,30],['Skin fade',25,45],['Beard trim',15,20],['Hot towel shave',22,30],['Kids cut',14,25]];
+const EXTRAS=[['Hair wash',5,10],['Hair design',8,15],['Eyebrow tidy',6,10]];
+const BARBERS=[['Alex','Fades'],['Sam','Beards'],['Jo','Classic cuts']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let bookings=[];try{bookings=JSON.parse(localStorage.getItem('demo-bookings'))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem('demo-bookings',JSON.stringify(bookings))}catch(e){}};
+const days=[];for(let d=new Date();days.length<10;){d.setDate(d.getDate()+1);if(d.getDay())days.push([d.toLocaleDateString('en-IE',{weekday:'short'}),d.toLocaleDateString('en-IE',{day:'numeric',month:'short'})])}
+const times=[];for(let m=600;m<1080;m+=30)times.push(m);
+const clock=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const opt=(type,name,value,html,on)=>`<label class="opt"><input type="${type}" name="${name}" id="${name}-${value}" value="${value}"${on?' checked':''}><span class="box">${html}</span></label>`;
+const priced=(list,name,first)=>list.map((s,i)=>opt('checkbox',name,i,`<span>${s[0]}<small>${s[2]} min</small></span><b>€${s[1]}</b>`,first&&!i)).join('');
+$('services').innerHTML=priced(SERVICES,'s',true);
+$('extras').innerHTML=priced(EXTRAS,'x');
+$('barbers').innerHTML=[['Any','First free'],...BARBERS].map((b,i)=>opt('radio','b',i-1,`<span class="avatar">${b[0][0]}</span><b>${b[0]}</b><small>${b[1]}</small>`,!i)).join('');
+$('barbers').style.gridTemplateColumns='repeat(4,1fr)';
+$('days').innerHTML=days.map((d,i)=>opt('radio','d',i,`<small>${d[0]}</small><b>${d[1]}</b>`,!i)).join('');
+$('times').innerHTML=times.map(m=>opt('radio','t',m,clock(m))).join('');
+const picked=n=>[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(e=>+e.value);
+function cart(){const items=[...picked('s').map(i=>SERVICES[i]),...picked('x').map(i=>EXTRAS[i])];return{items,price:items.reduce((a,s)=>a+s[1],0),mins:items.reduce((a,s)=>a+s[2],0)}}
+/* a few example busy slots so the calendar looks lived in */
+const busy=(b,day,m)=>(b*7+day.length*3+parseInt(day)+m/30)%9===0;
+function free(b,day,start,mins){if(start+mins>1080)return false;for(let m=start;m<start+mins;m+=30)if(busy(b,day,m))return false;return!bookings.some(k=>k.barber===b&&k.day===day&&start<k.start+k.mins&&k.start<start+mins)}
+function whoIsFree(start,day,mins){const b=picked('b')[0];return(b<0?[0,1,2]:[b]).find(i=>free(i,day,start,mins))}
+function refresh(){const c=cart(),day=days[picked('d')[0]][1];
+document.querySelectorAll('input[name="t"]').forEach(e=>{e.disabled=whoIsFree(+e.value,day,c.mins||30)===undefined;if(e.disabled)e.checked=false});
+$('total').textContent='€'+c.price;$('len').textContent=c.items.length?`${c.items.length} selected, ${c.mins} min`:'Nothing selected';$('msg').hidden=true}
+$('f').addEventListener('change',refresh);
+$('f').addEventListener('submit',e=>{e.preventDefault();const c=cart(),t=picked('t')[0],day=days[picked('d')[0]][1],name=$('name').value.trim(),phone=$('phone').value.trim();
+const err=!picked('s').length?'Choose at least one service.':t===undefined?'Choose a time.':!name?'Enter your name.':!phone?'Enter your phone number.':'';
+if(err){$('msg').textContent=err;$('msg').hidden=false;return}
+const k={ref:'BK'+Math.floor(1000+Math.random()*9000),barber:whoIsFree(t,day,c.mins),day,start:t,mins:c.mins,price:c.price,what:c.items.map(s=>s[0]).join(', '),name,note:$('note').value.trim()};
+bookings.push(k);save();
+$('ticket').innerHTML=`<div class="mute">Booking confirmed (demo)</div><b class="ref">${k.ref}</b>${detail(k)}<p class="row"><button type="button" class="ghost" id="copy">Copy details</button><span class="mute">Nothing is sent to a shop.</span></p>`;
+$('ticket').hidden=false;$('copy').onclick=()=>{const s=`${k.ref}: ${k.what}, ${k.day} ${clock(k.start)} with ${BARBERS[k.barber][0]}, €${k.price}`;navigator.clipboard.writeText(s).then(()=>$('copy').textContent='Copied',()=>$('copy').textContent=s)};
+$('f').reset();refresh();$('ticket').scrollIntoView({block:'center'})});
+const detail=k=>`<div><b>${k.day}, ${clock(k.start)}</b> with ${BARBERS[k.barber][0]}</div><div>${k.what}</div><div class="row"><span class="mute">${k.mins} min</span><b>€${k.price}</b></div>`;
+const empty=t=>`<div class="card" style="margin-top:22px">${t}</div>`;
+function mine(){$('mine').innerHTML='<h2>My bookings</h2>'+(bookings.length?bookings.map((k,i)=>`<div class="card"><div class="mute">${k.ref}</div>${detail(k)}<button class="ghost" data-cancel="${i}">Cancel booking</button></div>`).join(''):empty('No bookings yet. Make one in the Book tab.'))}
+function loyalty(){const n=bookings.length%10;$('loyalty').innerHTML=`<h2>Loyalty card</h2><div class="card"><b>Every 10th haircut is free</b><div class="stamps">${Array.from({length:10},(_,i)=>`<span class="stamp${i<n?' on':''}">${i<n?'✓':i+1}</span>`).join('')}</div><span class="mute">${10-n} more to your free cut. Each demo booking adds a stamp.</span></div>`}
+function owner(){const sorted=[...bookings].sort((a,b)=>days.findIndex(d=>d[1]===a.day)-days.findIndex(d=>d[1]===b.day)||a.start-b.start);
+$('owner').innerHTML=`<div class="stats"><div class="card"><b>${bookings.length}</b>Bookings</div><div class="card"><b>€${bookings.reduce((a,k)=>a+k.price,0)}</b>Expected</div><div class="card"><b>${bookings.reduce((a,k)=>a+k.mins,0)}</b>Minutes</div></div><h2>Per barber</h2>${BARBERS.map((b,i)=>`<div class="card row"><b>${b[0]}</b><span>${bookings.filter(k=>k.barber===i).length} bookings</span></div>`).join('')}<h2>Schedule</h2>${sorted.length?sorted.map(k=>`<div class="card"><div class="row"><b>${esc(k.name)}</b><span class="mute">${k.ref}</span></div>${detail(k)}${k.note?`<div class="mute">Note: ${esc(k.note)}</div>`:''}</div>`).join(''):empty('Make a demo booking and it shows up here.')}<p class="mute">Demo view. Bookings stay on this device only.</p>`}
+const views={book:refresh,mine,loyalty,owner};
+function go(v){for(const k in views)$(k).hidden=k!==v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));views[v]()}
+document.querySelector('nav').addEventListener('click',e=>{if(e.target.dataset.v)go(e.target.dataset.v)});
+$('mine').addEventListener('click',e=>{const i=e.target.dataset.cancel;if(i!==undefined){bookings.splice(+i,1);save();$('ticket').hidden=true;mine()}});
+go('book');
+</script>
+</body>
+</html>
